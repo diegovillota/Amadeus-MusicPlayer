@@ -21,7 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm test
-      - run: npm run dist:win
+      - run: npm run dist:win -- --publish never
       - uses: actions/upload-artifact@v6
         with:
           name: Amadeus-Windows-x64

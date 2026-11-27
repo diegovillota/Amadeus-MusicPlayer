@@ -1,0 +1,79 @@
+{
+  "name": "amadeus",
+  "productName": "Amadeus",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Reproductor de música local Amadeus",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "dist:win": "electron-builder --win nsis --x64",
+    "format": "prettier --write desktop ui tests tools/update-notices.cjs package.json .github docs README.md",
+    "format:check": "prettier --check desktop ui tests tools/update-notices.cjs package.json .github docs README.md"
+  },
+  "dependencies": {
+    "music-metadata": "12.0.0",
+    "stream-json": "3.7.0"
+  },
+  "devDependencies": {
+    "electron": "44.5.1",
+    "electron-builder": "26.15.3",
+    "prettier": "3.9.9"
+  },
+  "build": {
+    "appId": "local.amadeus.player",
+    "productName": "Amadeus",
+    "asar": true,
+    "asarUnpack": [
+      "tools/amadeus-v6.ico"
+    ],
+    "compression": "maximum",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**/*",
+      "ui/**/*",
+      "tools/amadeus-v6.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "tools/amadeus-v6.ico",
+      "executableName": "Amadeus"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "allowElevation": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": false,
+      "shortcutName": "Amadeus",
+      "installerIcon": "tools/amadeus-v6.ico",
+      "uninstallerIcon": "tools/amadeus-v6.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Amadeus-Setup-${version}.exe",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "displayLanguageSelector": false,
+      "include": "tools/installer.nsh"
+    },
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ]
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

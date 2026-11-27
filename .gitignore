@@ -1,0 +1,17 @@
+node_modules/
+release/
+dist/
+work/
+.amadeus-data/
+coverage/
+*.log
+*.lnk
+/*.png
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+Thumbs.db
+.DS_Store

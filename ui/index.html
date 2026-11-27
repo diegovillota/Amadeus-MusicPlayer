@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' amadeus: https://upload.wikimedia.org https://thumb.wikimedia.org data: blob:; media-src amadeus: blob:; connect-src amadeus:"
+    />
+    <title>Amadeus</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <button class="brand" id="homeCollection" title="Toda la colección">
+        <img class="brand-logo" src="../tools/amadeus-v6.ico" alt="" /> Amadeus</button
+      ><button id="addFiles">Añadir archivos</button><button id="rescan">Actualizar</button>
+      <div class="spacer"></div>
+      <input
+        id="search"
+        type="search"
+        placeholder="Buscar en tu colección"
+        aria-label="Buscar"
+      /><button id="toggleLeft" title="Panel izquierdo">◧</button
+      ><button id="toggleRight" title="Panel derecho">◨</button
+      ><button id="screensaverButton" title="Pantalla grande">⛶</button
+      ><button id="settingsButton" aria-label="Ajustes">⚙</button>
+    </header>
+    <section class="visualizer">
+      <canvas id="spectrum"></canvas>
+      <div class="spectrum-label">AMADEUS <span id="audioFormat">ESPECTRO DE AUDIO</span></div>
+      <span id="spectrumStatus">EN ESPERA</span>
+    </section>
+    <nav class="navigation">
+      <button data-view="albums">Álbumes</button><button data-view="artists">Artistas</button
+      ><button data-view="playlists">Playlists</button
+      ><button data-view="favorites">Favoritos</button
+      ><span id="drawerControls"
+        ><button data-drawer="lyrics">Letra</button><button data-drawer="queue">Cola</button
+        ><button data-drawer="info">Detalles</button></span
+      ><span class="spacer"></span><span id="totalCount">0 canciones</span>
+    </nav>
+    <div class="workspace">
+      <aside id="leftPanel">
+        <div class="panel-heading"><span>ARTISTA / ARCHIVOS</span></div>
+        <div id="artistView">
+          <div id="artistCover" class="cover artist-cover">♪</div>
+          <div class="artist-heading">
+            <h2 id="artistName">Sin selección</h2>
+            <p id="artistMeta">Selecciona una canción</p>
+          </div>
+          <div class="side-tabs">
+            <button id="bioTab" class="active">Biografía</button
+            ><button id="fileTab">Archivo</button>
+          </div>
+          <div id="artistText" class="body-text"></div>
+        </div>
+      </aside>
+      <div
+        id="leftSplitter"
+        class="splitter"
+        role="separator"
+        aria-label="Ancho izquierdo"
+        aria-orientation="vertical"
+        tabindex="0"
+      ></div>
+      <main id="centralLibrary">
+        <div class="track-toolbar">
+          <span id="selectionSummary">Toda la colección</span>
+          <div class="spacer"></div>
+          <button id="addPlaylistTrack">＋ Playlist</button
+          ><button id="albumBack" hidden>Todos los álbumes</button
+          ><button id="refreshInfo" class="quiet">↻ Información</button>
+        </div>
+        <div id="collectionGrid" hidden></div>
+        <div id="playlistActions" hidden>
+          <button id="newPlaylist">Nueva playlist</button
+          ><button id="playlistBack">Todas las playlists</button
+          ><button id="renamePlaylist">Renombrar</button
+          ><button id="deletePlaylist">Eliminar playlist</button
+          ><button id="removePlaylistTrack">Quitar pista seleccionada</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="number">#</th>
+                <th><button data-sort="title">Título ↕</button></th>
+                <th><button data-sort="artist">Artista ↕</button></th>
+                <th><button data-sort="album">Álbum ↕</button></th>
+                <th class="year"><button data-sort="year">Año</button></th>
+                <th class="track-duration"><button data-sort="duration">Tiempo</button></th>
+                <th class="fav-column">♡</th>
+              </tr>
+            </thead>
+            <tbody id="trackRows"></tbody>
+          </table>
+          <div id="emptyState">
+            <div class="empty-symbol">♫</div>
+            <h2>Tu colección, en Amadeus.</h2>
+            <p>Elige una carpeta para reunir y ordenar tus canciones.</p>
+            <button id="emptyChooseFolder" class="outlined">Elegir carpeta de música</button
+            ><span>También puedes añadir archivos individuales.</span>
+          </div>
+        </div>
+        <div class="library-status">
+          <span id="status" role="status">Listo</span>
+          <div class="pagination">
+            <button id="previousPage" aria-label="Página anterior">‹</button
+            ><span id="pageInfo"></span
+            ><button id="nextPage" aria-label="Página siguiente">›</button>
+          </div>
+          <span id="visibleCount">0 pistas</span>
+        </div>
+      </main>
+      <div
+        id="rightSplitter"
+        class="splitter"
+        role="separator"
+        aria-label="Ancho derecho"
+        aria-orientation="vertical"
+        tabindex="0"
+      ></div>
+      <aside id="rightPanel">
+        <div class="panel-heading">
+          <span>EN REPRODUCCIÓN</span><span id="rightTrackCount">—</span
+          ><button id="closeDrawer" aria-label="Cerrar panel">×</button>
+        </div>
+        <section class="playback-artwork">
+          <div id="albumCover" class="cover album-cover">♪</div>
+          <div class="playback-heading">
+            <h2 id="playbackTitle">Nada en reproducción</h2>
+            <button id="playbackArtist" class="artist-link">Selecciona una canción</button>
+            <p>
+              <button id="albumTitle" class="album-link">Sin álbum</button
+              ><span id="albumSubtitle"></span>
+            </p>
+          </div>
+        </section>
+        <div class="right-tabs">
+          <button id="lyricsTab" class="active">Letra</button><button id="queueTab">Cola</button
+          ><button id="infoTab">Detalles</button>
+        </div>
+        <div id="rightContent" class="right-content"></div>
+      </aside>
+    </div>
+    <footer class="player">
+      <div class="transport">
+        <button id="previous" aria-label="Anterior">⏮</button
+        ><button id="playPause" aria-label="Reproducir">▶</button
+        ><button id="next" aria-label="Siguiente">⏭</button
+        ><button id="shuffle" aria-label="Aleatorio" aria-pressed="false">⤨</button
+        ><button id="repeat" aria-label="Repetir" aria-pressed="false">↻</button>
+      </div>
+      <div class="now-playing">
+        <div id="miniCover" class="cover">♪</div>
+        <div>
+          <strong id="nowTitle">Nada en reproducción</strong
+          ><button id="nowArtist" class="artist-link">Amadeus</button>
+        </div>
+        <button id="nowFavorite" aria-label="Favorito">♡</button>
+      </div>
+      <span id="currentTime">0:00</span>
+      <div id="waveformWrap">
+        <canvas id="waveform"></canvas
+        ><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición" />
+      </div>
+      <span id="totalTime">0:00</span
+      ><label class="volume"
+        ><span>◖</span
+        ><input
+          id="volume"
+          aria-label="Volumen"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.7"
+      /></label>
+    </footer>
+    <div id="screensaver" hidden>
+      <button id="exitScreensaver">Salir · Esc</button>
+      <div id="screenCover" class="cover"></div>
+      <h1 id="screenTitle"></h1>
+      <p id="screenArtist"></p>
+      <p id="screenAlbum"></p>
+    </div>
+    <dialog id="playlistDialog">
+      <form id="playlistForm">
+        <h2 id="playlistDialogTitle">Playlist</h2>
+        <input
+          id="playlistName"
+          maxlength="100"
+          required
+          placeholder="Nombre de la playlist"
+        /><select id="playlistSelect"></select>
+        <div class="dialog-footer">
+          <button type="button" id="cancelPlaylist">Cancelar</button
+          ><button type="submit" class="primary">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="trackContextMenu" role="menu" hidden>
+      <button id="contextArtist" role="menuitem">Ir al artista</button
+      ><button id="contextAlbum" role="menuitem">Ir al álbum</button>
+    </div>
+    <audio id="audio" preload="metadata"></audio>
+    <dialog id="settingsDialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">PREFERENCIAS</p>
+          <h2>Ajustes de Amadeus</h2>
+        </div>
+        <button id="closeSettings" aria-label="Cerrar">×</button>
+      </div>
+      <div class="dialog-body">
+        <section>
+          <h3>Colección</h3>
+          <p class="setting-description">Se buscan canciones en la carpeta y sus subcarpetas.</p>
+          <div class="setting-row">
+            <span id="settingsFolder" class="path-text">Sin carpeta</span
+            ><button id="chooseFolder" class="outlined">Elegir carpeta</button>
+          </div>
+          <label class="setting-row"
+            ><span>Detectar cambios en la carpeta</span
+            ><input id="watchSetting" type="checkbox" /></label
+          ><button id="organizeButton" class="outlined">Crear copia organizada…</button>
+          <p class="setting-description">
+            Artista / Álbum / Canción. Los originales se conservan y los destinos existentes no se
+            sobrescriben.
+          </p>
+          <button id="destinationExplorer" class="quiet">Abrir colección organizada ↗</button>
+        </section>
+        <section>
+          <h3>Apariencia y paneles</h3>
+          <div class="theme-presets" role="group" aria-label="Tema">
+            <button data-theme="dark" aria-pressed="true">
+              <span class="swatch dark-swatch"></span>Oscuro</button
+            ><button data-theme="light" aria-pressed="false">
+              <span class="swatch light-swatch"></span>Claro</button
+            ><button data-theme="custom" aria-pressed="false">
+              <span class="swatch custom-swatch"></span>Personalizado
+            </button>
+          </div>
+          <div id="customThemeFields" class="custom-colors" hidden>
+            <label>Fondo <input id="customBackground" type="color" value="#080808" /></label
+            ><label>Paneles <input id="customPanel" type="color" value="#101010" /></label
+            ><label>Texto <input id="customText" type="color" value="#bcbcbc" /></label
+            ><label>Acento <input id="customAccent" type="color" value="#adc0c7" /></label>
+          </div>
+          <p class="setting-description">Vista previa inmediata. Guarda para conservar el tema.</p>
+          <label class="setting-row"
+            ><span>Panel izquierdo</span><input id="leftSetting" type="checkbox" /></label
+          ><label class="setting-row"
+            ><span>Panel derecho</span><input id="rightSetting" type="checkbox" /></label
+          ><label class="setting-row"
+            ><span>Visualización de audio</span
+            ><input id="spectrumSetting" type="checkbox" /></label
+          ><label class="setting-row"
+            ><span>Ancho izquierdo</span
+            ><input id="leftWidth" type="range" min="170" max="480" /></label
+          ><label class="setting-row"
+            ><span>Ancho derecho</span><input id="rightWidth" type="range" min="170" max="480"
+          /></label>
+          <p class="setting-description">También puedes arrastrar los separadores.</p>
+        </section>
+        <section>
+          <h3>Ventana</h3>
+          <label class="setting-row"
+            ><span>Minimizar en la bandeja al cerrar</span
+            ><input id="minimizeOnCloseSetting" type="checkbox"
+          /></label>
+          <p class="setting-description">
+            La música continúa. Usa el icono de Amadeus en la bandeja para abrir la ventana o salir.
+          </p>
+        </section>
+        <section>
+          <h3>Reproducción</h3>
+          <label class="setting-row" for="crossfadeSetting"
+            ><span>Crossfade <output id="crossfadeValue">Desactivado</output></span
+            ><input id="crossfadeSetting" type="range" min="0" max="12" step="1" value="0"
+          /></label>
+          <p class="setting-description">
+            Mezcla el final de una canción con el comienzo de la siguiente. 0 desactiva la
+            transición.
+          </p>
+        </section>
+        <section>
+          <h3>Información e imágenes</h3>
+          <label class="setting-row"
+            ><span>Consultar letras, biografías y fotos de artistas</span
+            ><input id="onlineSetting" type="checkbox"
+          /></label>
+          <p class="setting-description">
+            Las canciones se agrupan por las etiquetas locales de artista, artista del álbum, álbum
+            y número de pista. Las consultas externas no modifican estas etiquetas.
+          </p>
+        </section>
+        <div id="settingsStatus" role="status"></div>
+      </div>
+      <div class="dialog-footer">
+        <button id="saveSettings" class="primary">Guardar ajustes</button>
+      </div>
+    </dialog>
+    <dialog id="organizationDialog">
+      <div class="dialog-heading">
+        <h2>Organizar colección</h2>
+        <button id="closeOrganization">×</button>
+      </div>
+      <div class="dialog-body">
+        <p id="organizationSummary"></p>
+        <p id="organizationRoot" class="path-text"></p>
+        <pre id="organizationPreview"></pre>
+        <p class="setting-description">
+          Se crean copias. Los originales permanecen en su ubicación. Los destinos existentes se
+          omiten.
+        </p>
+        <div id="organizationStatus" role="status"></div>
+      </div>
+      <div class="dialog-footer">
+        <button id="copyOrganization" class="primary">Crear copias</button>
+      </div>
+    </dialog>
+    <script src="theme.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
